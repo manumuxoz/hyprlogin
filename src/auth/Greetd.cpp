@@ -342,7 +342,7 @@ void CGreetd::runConversation() {
                 // can fall through to the next auth message or success. No
                 // user input is requested for info messages.
                 dispatchPromptToMainThread(response.authMessage.empty() ? "Authenticate" : response.authMessage, false);
-                response = postResponse("");
+                response = postInfoResponse();
                 Log::logger->debug("runConversation: info message acknowledged, continuing conversation");
                 break;
             case EAuthMessageType::ERROR: {
@@ -537,6 +537,13 @@ CGreetd::SResponse CGreetd::createSession(const std::string& username) {
 
 CGreetd::SResponse CGreetd::postResponse(const std::string& response) {
     return roundtrip(std::format(R"({{"type":"post_auth_message_response","response":"{}"}})", escapeJson(response)));
+}
+
+CGreetd::SResponse CGreetd::postInfoResponse() {
+    // greetd's SessionConv::info only accepts a null/missing response; an
+    // empty string makes it return PAM_CONV_ERR to the module (pam_fprintd
+    // ignores it today, but other modules such as pam_u2f may not).
+    return roundtrip(R"({"type":"post_auth_message_response","response":null})");
 }
 
 CGreetd::SResponse CGreetd::startSession(const std::string& command, const std::vector<std::string>& env) {

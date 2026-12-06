@@ -64,6 +64,7 @@ class CGreetd : public IAuthImplementation {
     bool      connectToServer();
     SResponse createSession(const std::string& username);
     SResponse postResponse(const std::string& response);
+    SResponse postInfoResponse();
     SResponse startSession(const std::string& command, const std::vector<std::string>& env);
     SResponse cancelSession();
     SResponse roundtrip(const std::string& payload);
